@@ -78,20 +78,24 @@ result_code为返回的状态码，error为错误信息
 </table>
 
 
-4.加密和签名
-4.1加密
+## 4.加密和签名 
+### 4.1加密
 SDK服务器的加密方式为可选，可以根据不同的客户端和服务器端进行各自的加密方式定制，如果没有这方面需求，SDK提供了默认的加密方式。默认算法：AES128加密，填充类型为ECB/PKCS5Padding，加密后的数据做BASE64编码。
 注：在接收到支付SDK接口返回的报文后，也需要按照加密的逆向方式进行解密
-4.2签名
+### 4.2签名
 	SDK服务器的签名算法为MD5，需要用上面未加密的JSON请求参数 + 定义好的签名KEY做MD5的hash；MD5的最终结果采用32位的小写为统一标准；
 注：加密的KEY和签名的KEY需要和SDK服务端同事申请
-5.请求协议及相应协议
-5.1请求param部分中公共部分描述
-请求来源
-param公共部分
-备注
-客户端
-{
+## 5.请求协议及相应协议
+### 5.1请求param部分中公共部分描述
+<table>
+<tr>
+<td>请求来源</td>
+<td>param公共部分</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>客户端</td>
+<td>{
    "device_info": { //设备信息
         "mac": "",  //mac地址，类型：字符串
         "imei": "",  //设备号，类型：字符串
@@ -128,10 +132,275 @@ param公共部分
 }
 …… //其余协议内容 
 }
-
-服务端
+</td>
+<td></td>
+</tr>
+<tr>
+<td>服务端</td>
+<td>
 {
 "app_id":"", //SDK平台分配的唯一ID，类型：字符串（服务器端调用必须传，客户端不需要此字段，客户端已经包含在了公共部分）
 "channel": "",   //渠道号，如果没有不需要传，类型：字符串
 …… //其余协议内容
 }
+</td>
+<td></td>
+</tr>
+</table>
+
+## 5.2具体协议
+### 5.2.1 用户中心
+5.2.1.1用户登录 <br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>login</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "account":"",//用户账号，可以是登录名、手机、邮箱，类型：字符串
+  "password":"", //密码，类型：字符串
+  "token":"" //令牌，类型：字符串，如果需要自动登录功能，需要传（自动登录功能只支持客户端调用）
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+{
+    "return_code": "1000", //状态码
+    "error_message": "", //错误信息
+    "result": {
+        "user_id": 123,//用户主键ID（某些场景会用到，建议优先用cpid_or_id，如果需要用此字段，请和SDK同学确认），类型：int
+        "cpid_or_id": "123或cpd1234", //用户唯一对外ID，类型：字符串
+        "login_name": "", // 登录名，类型：字符串
+        "mobile": "", //手机号，类型：字符串
+        "email": "", //邮箱，类型：字符串
+        "money": 100, //金额，单位元，类型：float
+        "virtual_money":10,//游戏币余额，单位元，类型：float
+        "safe_level": 0,//用户安全等级，0：低，1：中，2：高，类型：int
+        "level_id": 0,	//账户类型等级，0：游客身份，1：账号登录，2：绑定了邮箱，3：绑定了手机号，4：绑定了手机号和邮箱，5：第三方授权账号，类型：int
+        "vip_level": 0, //vip等级，0为不是vip，类型：int
+        "vip_up_need_money": 0, //升级VIP需要的金额，单位元，类型：float
+        "next_vip_level_money": 0, //下一个VIP等级需要到达的金额，单位元，类型：float
+        "user_recharge_money":0, //用户总充值金额，单位元，类型：float
+        "nick_name":"", //昵称，类型：字符串
+        "token":"", //令牌，类型：字符串
+        "v_token":"", //CP验证的令牌，只有CP需要，类型：字符串
+"is_support_virtual_money ": 0, //是否支持游戏币（客户端请求需要），0：不支持，1：支持，类型：int
+"unread_message_num": 1 //未读消息数量（客户端请求需要），类型：int     
+    }
+}
+
+5.2.1.2  用户注册<br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>register</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "login_name":"",//用户账号，可以是用户名、邮箱或手机号，用户名限制：4-20数字或字母，不能为纯数字，类型：字符串
+  "password":"" //密码，密码限制：6-20数字或字母，类型：字符串
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+{
+    "return_code": "1000", //状态码
+    "error_message": "", //错误信息
+    "result": {
+        "user_id": 123,//用户主键ID（某些场景会用到，建议优先用cpid_or_id，如果需要用此字段，请和SDK同学确认），类型：int
+        "cpid_or_id": "123或cpd1234", //用户唯一对外ID，类型：字符串
+        "login_name": "", // 登录名，类型：字符串
+        "mobile": "", //手机号，类型：字符串
+        "email": "", //邮箱，类型：字符串
+        "money": 100, //金额，单位元，类型：float
+        "virtual_money":10,//游戏币余额，单位元，类型：float
+        "safe_level": 0,//用户安全等级，0：低，1：中，2：高，类型：int
+        "level_id": 0,	//账户类型等级，0：游客身份，1：账号登录，2：绑定了邮箱，3：绑定了手机号，4：绑定了手机号和邮箱，5：第三方授权账号，类型：int
+        "vip_level": 0, //vip等级，0为不是vip，类型：int
+        "vip_up_need_money": 0, //升级VIP需要的金额，单位元，类型：float
+        "next_vip_level_money": 0, //下一个VIP等级需要到达的金额，单位元，类型：float
+        "user_recharge_money":0, //用户总充值金额，单位元，类型：float
+        "nick_name":"", //昵称，类型：字符串
+        "token":"", //令牌，类型：字符串
+        "v_token":"", //CP验证的令牌，只有CP需要，类型：字符串
+"is_support_virtual_money ": 0, //是否支持游戏币（客户端请求需要），0：不支持，1：支持，类型：int
+"unread_message_num": 1 //未读消息数量（客户端请求需要），类型：int     
+    }
+}
+
+5.2.1.3 获取用户信息<br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>get_user_info</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "account":"" //用户账号，可以是用户名、邮箱或手机号或CP ID，类型：字符串
+  "token":"" //令牌，类型：字符串
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+{
+    "return_code": "1000", //状态码
+    "error_message": "", //错误信息
+    "result": {
+        "user_id": 123,//用户主键ID（某些场景会用到，建议优先用cpid_or_id，如果需要用此字段，请和SDK同学确认），类型：int
+        "cpid_or_id": "123或cpd1234", //用户唯一对外ID，类型：字符串
+        "login_name": "", // 登录名，类型：字符串    
+        "mobile": "", //手机号，类型：字符串
+        "email": "", //邮箱，类型：字符串
+        "money": 100, //金额，单位元，类型：float
+        "virtual_money":10,//游戏币余额，单位元，类型：float
+        "safe_level": 0,//用户安全等级，0：低，1：中，2：高，类型：int
+        "level_id": 0,	//账户类型等级，0：游客身份，1：账号登录，2：绑定了邮箱，3：绑定了手机号，4：绑定了手机号和邮箱，5：第三方授权账号，类型：int
+        "vip_level": 0, //vip等级，0为不是vip，类型：int
+        "vip_up_need_money": 0, //升级VIP需要的金额，单位元，类型：float
+        "next_vip_level_money": 0, //下一个VIP等级需要到达的金额，单位元，类型：float
+        "user_recharge_money":0, //用户总充值金额，单位元，类型：float
+        "nick_name":"", //昵称，类型：字符串
+        "token":"", //令牌，类型：字符串
+        "v_token":"", //CP验证的令牌，只有CP需要，类型：字符串
+	"unread_message_num": 1, //未读消息数量（客户端请求需要），类型：int
+	"is_need_update": 0, //账号是否需要升级，0：不需要，1：需要，类型：int
+    }
+}
+
+5.2.1.4 注销 <br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>logout</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "account ":"", //用户账号，可以是用户登录名或者CPID，类型：字符串
+  "token":"" //令牌，类型：字符串
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+{
+    "return_code": "1000", //状态码
+    "error_message": "", //错误信息
+    "result": {}
+}
+
