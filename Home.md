@@ -648,5 +648,51 @@ SDK服务器的加密方式为可选，可以根据不同的客户端和服务�
 响应:
 同用户登录返回
 
-5.2.1.11 用户关注<br/>
-5.2.1.12 主播认证<br/>
+5.2.1.11 主播认证<br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>certificate_user</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "account":"",//用户账号，可以是登录名、手机、邮箱，类型：字符串
+  "token":"" //令牌，类型：字符串，如果需要自动登录功能，需要传（自动登录功能只支持客户端调用）
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+{
+    "return_code": "1000", //状态码
+    "error_message": "", //错误信息
+    "result": {}
+}
