@@ -404,3 +404,249 @@ SDK服务器的加密方式为可选，可以根据不同的客户端和服务�
     "result": {}
 }
 
+5.2.1.5 修改密码<br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>modify_password</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "account":"", //用户账号，可以是用户登录名或者CPID，类型：字符串
+  "old_password":"", //老密码，密码限制：6-20数字或字母，类型：字符串
+  "new_password":"", //新密码，密码限制：6-20数字或字母，类型：字符串
+ "token":"" //令牌，类型：字符串
+ "validation_code":"" //验证码，类型：字符串，如果用户绑定了手机绑定手机号，此验证码是手机验证码，如果用未绑定手机号，但绑定了邮箱，则是邮箱的验证码，此2种情况需要传
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+{
+    "return_code": "1000", //状态码
+    "error_message": "", //错误信息
+    "result": {}
+}
+
+5.2.1.6 发送验证码<br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>send_code</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "phone_or_email":"", //邮箱或者手机号，类型：字符串
+  "type":1, //下发类型，1：绑定，2：忘记密码，3：手机号注册，5：修改密码，6：手机号登录，类型：int
+  "account":"", //用户账号，可以是用户登录名或者CPID，绑定类型、修改密码类型时传，类型：字符串
+ "token":"" //令牌，绑定类型、修改密码类型时必须传，其他类型不传，类型：字符串
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+{
+    "return_code": "1000", //状态码
+    "error_message": "", //错误信息
+    "result": {}
+}
+
+5.2.1.8 忘记密码<br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>lost_password</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "phone_or_email":"", //邮箱或者手机号，类型：字符串
+  "validation_code":"", //验证码，类型：字符串
+  "password":"", //密码，密码限制：6-20数字或字母，类型：字符串
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+{
+    "return_code": "1000", //状态码
+    "error_message": "", //错误信息
+    "result": {}
+}
+
+5.2.1.9 手机号注册<br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>phone_register</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "mobile ":"",//手机号，类型：字符串
+  "password":"", //密码，密码限制：6-20数字或字母，类型：字符串
+ "code":""//验证码
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+同用户注册返回
+
+5.2.1.10 手机号登录<br/>
+所属服务：用户服务
+支持情况：服务器端 / 客户端
+请求：
+<table>
+<tr>
+<td>名称</td>
+<td>说明</td>
+<td>备注</td>
+</tr>
+<tr>
+<td>method</td>
+<td>请求方法名</td>
+<td>phone_login</td>
+</tr>
+<tr>
+<td>param</td>
+<td>请求参数</td>
+<td>
+{
+   …… //公共部分
+  "mobile ":"",//手机号，类型：字符串
+  "code":""//验证码
+}
+</td>
+</tr>
+<tr>
+<td>version</td>
+<td>客户端版本</td>
+<td>如：1.0，服务器端不需要传</td>
+</tr>
+<tr>
+<td>request_source_index</td>
+<td>来源</td>
+<td>需要和SDK服务器端同事申请</td>
+</tr>
+<tr>
+<td>sign</td>
+<td>数据签名</td>
+<td></td>
+</tr>
+</table>
+响应:
+同用户登录返回
+
+5.2.1.11 用户关注<br/>
+5.2.1.12 主播认证<br/>
